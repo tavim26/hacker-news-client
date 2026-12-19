@@ -3,24 +3,14 @@ module View.Posts exposing (..)
 import Html exposing (Html, a, div, input, label, option, select, table, td, text, th, tr)
 import Html.Attributes exposing (checked, class, href, id, selected, type_, value)
 import Html.Events exposing (onCheck, onInput)
+import Model exposing (Msg(..))
+import Model.Post exposing (Post)
+import Model.PostsConfig exposing (Change(..), PostsConfig, SortBy(..), filterPosts, sortFromString, sortOptions, sortToCompareFn, sortToString)
+import Time
+import Util.Time
 
 
-{-| Show posts as a HTML [table](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table)
-
-Relevant local functions:
-
-  - Util.Time.formatDate
-  - Util.Time.formatTime
-  - Util.Time.formatDuration (once implemented)
-  - Util.Time.durationBetween (once implemented)
-
-Relevant library functions:
-
-  - [Html.table](https://package.elm-lang.org/packages/elm/html/latest/Html#table)
-  - [Html.tr](https://package.elm-lang.org/packages/elm/html/latest/Html#tr)
-  - [Html.th](https://package.elm-lang.org/packages/elm/html/latest/Html#th)
-  - [Html.td](https://package.elm-lang.org/packages/elm/html/latest/Html#td)
-
+{-| Show posts as a HTML table
 -}
 postTable : PostsConfig -> Time.Posix -> List Post -> Html Msg
 postTable config now posts =
@@ -63,6 +53,8 @@ postLink maybeUrl =
         |> Maybe.withDefault []
 
 
+{-| Show the configuration options for the posts table
+-}
 postsConfigView : PostsConfig -> Html Msg
 postsConfigView config =
     div []
