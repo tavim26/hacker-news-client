@@ -139,31 +139,48 @@ durationBetween (Time.millisToPosix 1000) (Time.millisToPosix 1000) --> Nothing
 
 -}
 durationBetween : Time.Posix -> Time.Posix -> Maybe Duration
-durationBetween _ _ =
-    -- Nothing
-    Debug.todo "durationBetween"
+durationBetween t1 t2 =
+    let
+        totalSeconds =
+            (Time.posixToMillis t2 - Time.posixToMillis t1) // 1000
+
+        totalMinutes =
+            totalSeconds // 60
+
+        totalHours =
+            totalMinutes // 60
+    in
+    if totalSeconds <= 0 then
+        Nothing
+
+    else
+        Just
+            { seconds = modBy 60 totalSeconds
+            , minutes = modBy 60 totalMinutes
+            , hours = modBy 24 totalHours
+            , days = totalHours // 24
+            }
 
 
-{-| Format a `Duration` as a human readable string
-
-    formatDuration (Duration 1 0 0 0) --> "1 second ago"
-
-    formatDuration (Duration 2 0 0 0) --> "2 seconds ago"
-
-    formatDuration (Duration 0 1 0 0) --> "1 minute ago"
-
-    formatDuration (Duration 0 0 2 0) --> "2 hours ago"
-
-    formatDuration (Duration 0 0 0 3) --> "3 days ago"
-
-    formatDuration (Duration 0 1 1 1) --> "1 day 1 hour 1 minute ago"
-
-    formatDuration (Duration 0 47 6 2) --> "2 days 6 hours 47 minutes ago"
-
-    formatDuration (Duration 0 30 0 1) --> "1 day 30 minutes ago"
-
--}
 formatDuration : Duration -> String
-formatDuration _ =
-    -- ""
-    Debug.todo "formatDuration"
+formatDuration duration =
+    let
+        formatUnit ( amount, unit ) =
+            if amount == 1 then
+                "1 " ++ unit
+
+            else
+                String.fromInt amount ++ " " ++ unit ++ "s"
+
+        parts =
+            if duration.days == 0 && duration.hours == 0 then
+                [ ( duration.minutes, "minute" ), ( duration.seconds, "second" ) ]
+
+            else
+                [ ( duration.days, "day" ), ( duration.hours, "hour" ), ( duration.minutes, "minute" ) ]
+    in
+    parts
+        |> List.filter (\( amount, _ ) -> amount > 0)
+        |> List.map formatUnit
+        |> String.join " "
+        |> (\units -> units ++ " ago")

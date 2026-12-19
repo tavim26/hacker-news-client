@@ -35,78 +35,40 @@ nonEmpty x xs =
 
 -}
 fromList : List a -> Maybe (Cursor a)
-fromList _ =
-    -- Nothing
-    Debug.todo "fromList"
+fromList list =
+    case list of
+        [] ->
+            Nothing
+
+        x :: xs ->
+            Just (nonEmpty x xs)
 
 
-{-| Convert the `Cursor` to a `List`
-
-    toList (nonEmpty 1 [ 2, 3 ]) --> [1, 2, 3]
-
--}
 toList : Cursor a -> List a
-toList _ =
-    -- []
-    Debug.todo "toList"
+toList (Cursor left mid right) =
+    List.reverse left ++ mid :: right
 
 
-{-| Get the current element from the cursor
-
-    current (nonEmpty 1 [ 2, 3 ]) {- ignore -} --> 1
-
-    current (withSelectedElement [ 1, 2 ] 3 [ 4, 5 ]) {- ignore -} --> 3
-
--}
-current : Cursor a -> a
-current (Cursor _ a _) =
-    a
-
-
-{-| Move the cursor forward.
-
-If the cursor would go past the last element, the function should return `Nothing`.
-
-    forward (nonEmpty 1 [ 2, 3 ]) --> Just (withSelectedElement [1] 2 [3])
-
-    forward (nonEmpty 1 []) --> Nothing
-
-    nonEmpty 1 [ 2, 3 ] |> forward |> Maybe.andThen forward --> Just (withSelectedElement [1, 2] 3 [])
-
-    nonEmpty 1 [ 2, 3 ] |> forward |> Maybe.andThen forward |> Maybe.andThen forward {- hidden -} --> Nothing
-
--}
 forward : Cursor a -> Maybe (Cursor a)
-forward _ =
-    -- Nothing
-    Debug.todo "forward"
+forward (Cursor left mid right) =
+    case right of
+        [] ->
+            Nothing
+
+        next :: rest ->
+            Just (Cursor (mid :: left) next rest)
 
 
-{-| Move the cursor backward.
-
-If the cursor would go before the first element, the function should return `Nothing`.
-
-    back (nonEmpty 1 [ 2, 3 ]) --> Nothing
-
-    back (nonEmpty 1 []) --> Nothing
-
-    nonEmpty 1 [ 2, 3 ] |> forward |> Maybe.andThen back --> Just (withSelectedElement [] 1 [2, 3])
-
--}
 back : Cursor a -> Maybe (Cursor a)
-back _ =
-    -- Nothing
-    Debug.todo "back"
+back (Cursor left mid right) =
+    case left of
+        [] ->
+            Nothing
+
+        previous :: rest ->
+            Just (Cursor rest previous (mid :: right))
 
 
-{-| Get the number of elements
-
-    length (nonEmpty 1 []) --> 1
-
-    length (nonEmpty 1 [ 2, 3 ]) --> 3
-
--}
 length : Cursor a -> Int
-length _ =
-    -- 0
-    Debug.todo "length"
+length (Cursor left _ right) =
+    List.length left + 1 + List.length right

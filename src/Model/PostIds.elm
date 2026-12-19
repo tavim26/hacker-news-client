@@ -59,39 +59,12 @@ If the `Cursor` is focused on the last element, it returns `Nothing`
 
 -}
 advance : PostIds -> Maybe ( Int, PostIds )
-advance _ =
-    -- Nothing
-    Debug.todo "advance"
+advance (PostIds ids) =
+    Cursor.forward ids
+        |> Maybe.map (\next -> ( Cursor.current next, PostIds next ))
 
 
-{-| Returns the first post id
-
-    import Cursor
-
-    first (PostIds (Cursor.nonEmpty 1 [ 2, 3 ])) {- ignore -} --> 1
-
--}
-fromList : List Int -> Maybe PostIds
-fromList ids =
-    Cursor.fromList ids
-        |> Maybe.map PostIds
-
-
-{-| Decode a list of post ids.
-
-If the list is empty, the function returns `Nothing`.
-
-    import Json.Decode as De
-    import Cursor
-
-    De.decodeString decode "[1, 2, 3]" --> Ok (Just (PostIds (Cursor.nonEmpty 1 [2, 3])))
-
-    De.decodeString decode "[1]" --> Ok (Just (PostIds (Cursor.nonEmpty 1 [])))
-
-    De.decodeString decode "[]" --> Ok (Nothing)
-
--}
 decode : De.Decoder (Maybe PostIds)
 decode =
-    -- De.fail "TODO"
-    Debug.todo "PostIds.decode"
+    De.list De.int
+        |> De.map fromList
